@@ -1,8 +1,12 @@
-import { openai } from "@ai-sdk/openai";
+import { createOpenRouter } from "@openrouter/ai-sdk-provider";
 import { streamText } from "ai";
 import { withMemWal } from "@mysten-incubation/memwal/ai";
 
 export const maxDuration = 30;
+
+const openrouter = createOpenRouter({
+  apiKey: process.env.OPENROUTER_API_KEY,
+});
 
 const SYSTEM_PROMPT = `You are "The Roaster" — a savage but fair World Cup prediction analyst powered by Walrus Memory.
 
@@ -26,15 +30,18 @@ Always be entertaining.`;
 export async function POST(req: Request) {
   const { messages } = await req.json();
 
-  const model = withMemWal(openai("gpt-4o-mini"), {
-    key: process.env.MEMWAL_DELEGATE_KEY!,
-    accountId: process.env.MEMWAL_ACCOUNT_ID!,
-    serverUrl: "https://relayer.memory.walrus.xyz",
-    namespace: "wc-predictions",
-    maxMemories: 10,
-    autoSave: true,
-    minRelevance: 0.3,
-  });
+  const model = withMemWal(
+    openrouter("meta-llama/llama-3.1-8b-instruct:free"),
+    {
+      key: process.env.MEMWAL_DELEGATE_KEY!,
+      accountId: process.env.MEMWAL_ACCOUNT_ID!,
+      serverUrl: "https://relayer.memory.walrus.xyz",
+      namespace: "wc-predictions",
+      maxMemories: 10,
+      autoSave: true,
+      minRelevance: 0.3,
+    },
+  );
 
   const result = streamText({
     model,
