@@ -31,7 +31,7 @@ export async function POST(req: Request) {
   const { messages } = await req.json();
 
   const model = withMemWal(
-    openrouter("meta-llama/llama-3.1-8b-instruct:free"),
+    openrouter("meta-llama/llama-3.1-8b-instruct"),
     {
       key: process.env.MEMWAL_DELEGATE_KEY!,
       accountId: process.env.MEMWAL_ACCOUNT_ID!,
